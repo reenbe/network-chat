@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Sockets;
 using Chat.Server;
 
-var listener = new TcpListener(IPAddress.Any, 5000);
+var listener = new TcpListener(IPAddress.Any, 5050);
 listener.Start();
-Console.WriteLine("Сервер запущен на порту 5000");
+Console.WriteLine("Сервер запущен на порту 5050");
 
 while (true)
 {
