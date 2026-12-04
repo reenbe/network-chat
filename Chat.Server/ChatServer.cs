@@ -6,6 +6,7 @@ public class ChatServer
 {
     private readonly IMessageSerializer _serializer;
     private readonly UserRegistry _users;
+    private long _lastMessageId;
 
     public ChatServer(IMessageSerializer serializer, UserRegistry users)
     {
@@ -26,7 +27,26 @@ public class ChatServer
             string? line;
             while ((line = await connection.ReadLineAsync()) != null)
             {
-                Console.WriteLine($"{name}: {line}");
+                Message message;
+                try
+                {
+                    message = _serializer.Deserialize(line);
+                }
+                catch (ProtocolException)
+                {
+                    continue;
+                }
+
+                if (message is LeaveMessage)
+                    break;
+
+                if (message is ChatMessage chat && !string.IsNullOrWhiteSpace(chat.Text))
+                {
+                    var id = Interlocked.Increment(ref _lastMessageId);
+                    var broadcast = new BroadcastChatMessage(id, name, chat.Text.Trim(), DateTime.Now);
+                    Console.WriteLine($"{name}: {broadcast.Text}");
+                    await BroadcastAsync(broadcast);
+                }
             }
         }
         catch (IOException)
@@ -80,6 +100,21 @@ public class ChatServer
         }
 
         return name;
+    }
+
+    private async Task BroadcastAsync(Message message)
+    {
+        var line = _serializer.Serialize(message);
+        foreach (var connection in _users.Connections)
+        {
+            try
+            {
+                await connection.SendLineAsync(line);
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+            {
+            }
+        }
     }
 
     private async Task<string?> RejectAsync(IClientConnection connection, string error)

@@ -14,4 +14,6 @@ public class UserRegistry
         => _users.TryRemove(name, out _);
 
     public string[] Names => _users.Keys.ToArray();
+
+    public IClientConnection[] Connections => _users.Values.ToArray();
 }
