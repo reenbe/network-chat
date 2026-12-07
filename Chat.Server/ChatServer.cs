@@ -51,8 +51,12 @@ public class ChatServer
                 }
             }
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка при работе с клиентом {name ?? connection.RemoteEndpoint}: {ex.Message}");
         }
         finally
         {
@@ -68,6 +72,13 @@ public class ChatServer
                 await SendUserListAsync();
             }
         }
+    }
+
+    public async Task ShutdownAsync()
+    {
+        await AnnounceAsync("Сервер остановлен");
+        foreach (var connection in _users.Connections)
+            connection.Close();
     }
 
     private async Task<string?> JoinAsync(IClientConnection connection)

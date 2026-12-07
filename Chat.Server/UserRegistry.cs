@@ -13,7 +13,6 @@ public class UserRegistry
     public void Remove(string name)
         => _users.TryRemove(name, out _);
 
-    public string[] Names => _users.Keys.ToArray();
-
     public IClientConnection[] Connections => _users.Values.ToArray();
+    public string[] Names => _users.Keys.ToArray();
 }
