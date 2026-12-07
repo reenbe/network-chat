@@ -23,6 +23,8 @@ public class ChatServer
             if (name == null) return;
 
             Console.WriteLine($"{name} вошёл в чат");
+            await AnnounceAsync($"{name} вошёл в чат");
+            await SendUserListAsync();
 
             string? line;
             while ((line = await connection.ReadLineAsync()) != null)
@@ -55,11 +57,16 @@ public class ChatServer
         finally
         {
             if (name != null)
-            {
                 _users.Remove(name);
-                Console.WriteLine($"{name} вышел из чата");
-            }
+
             connection.Close();
+
+            if (name != null)
+            {
+                Console.WriteLine($"{name} вышел из чата");
+                await AnnounceAsync($"{name} вышел из чата");
+                await SendUserListAsync();
+            }
         }
     }
 
@@ -101,6 +108,12 @@ public class ChatServer
 
         return name;
     }
+
+    private Task AnnounceAsync(string text)
+        => BroadcastAsync(new SystemMessage(text, DateTime.Now));
+
+    private Task SendUserListAsync()
+        => BroadcastAsync(new UserListMessage(_users.Names));
 
     private async Task BroadcastAsync(Message message)
     {
