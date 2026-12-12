@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Chat.Client.Gui.MainWindow"
+        Title="Сетевой чат"
+        Width="900" Height="620"
+        MinWidth="640" MinHeight="420">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12">
+
+    <WrapPanel Grid.Row="0">
+      <TextBox x:Name="HostBox" Text="localhost" Watermark="IP-адрес" Width="170" Margin="0,0,8,8" />
+      <TextBox x:Name="PortBox" Text="5050" Watermark="Порт" Width="80" Margin="0,0,8,8" />
+      <TextBox x:Name="NameBox" Watermark="Имя пользователя" Width="190" Margin="0,0,8,8" />
+      <Button x:Name="ConnectButton" Content="Подключиться" Click="ConnectButton_Click" Margin="0,0,8,8" />
+      <Button x:Name="DisconnectButton" Content="Отключиться" Click="DisconnectButton_Click" Margin="0,0,0,8" />
+    </WrapPanel>
+
+    <TextBlock x:Name="StatusText" Grid.Row="1" Margin="0,0,0,8" />
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,220">
+      <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Margin="0,0,10,0">
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="MessagesPanel" Margin="8" Spacing="4" />
+        </ScrollViewer>
+      </Border>
+
+      <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
+        <DockPanel>
+          <TextBlock x:Name="UsersHeader" DockPanel.Dock="Top" Text="Участники" FontWeight="Bold" Margin="8" />
+          <ListBox x:Name="UsersList" />
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+      <TextBox x:Name="MessageInput" Grid.Column="0" Watermark="Введите сообщение и нажмите Enter" KeyDown="MessageInput_KeyDown" />
+      <Button x:Name="SendButton" Grid.Column="1" Content="Отправить" Click="SendButton_Click" Margin="8,0,0,0" />
+    </Grid>
+
+  </Grid>
+</Window>
